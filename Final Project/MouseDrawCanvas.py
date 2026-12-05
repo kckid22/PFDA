@@ -44,6 +44,8 @@ color_buttons = {
 eraser_button = pygame.Rect(334, 45, 64, 35)
 minus_button = pygame.Rect(410, 45, 30, 35)
 plus_button = pygame.Rect(448, 45, 30, 35)
+clear_button = pygame.Rect(496, 45, 65, 30)
+save_button = pygame.Rect(570, 45, 60, 30)
 
 clock = pygame.time.Clock()
 
@@ -68,6 +70,8 @@ while True:
                     brush_size = max(2, brush_size -2)
                 if plus_button.collidepoint(event.pos):
                     brush_size = min(40, brush_size + 2)
+                if clear_button.collidepoint(event.pos): 
+                    canvas.fill((255, 255, 255))
 
         elif event.type == pygame.MOUSEBUTTONUP:
             drawing = False
@@ -100,6 +104,10 @@ while True:
     pygame.draw.rect(screen, (70, 70, 90), plus_button)
     screen.blit(font.render("+", True, (255, 255, 255)), (plus_button.x
     + 9, plus_button.y +8))
+
+    pygame.draw.rect(screen, (180, 50, 50), clear_button)
+    screen.blit(font.render("Clear", True, (255, 255, 255)), (clear_button.x 
+    + 14, clear_button.y + 8))
 
     size_text = font.render(f"Size: {brush_size}", True, (20, 20, 30))
     screen.blit(size_text, (496, 54))

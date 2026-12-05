@@ -61,18 +61,27 @@ while True:
                 drawing = True
                 canvas_pos = (event.pos[0], event.pos[1] - Toolbar_Height)
                 last_pos = canvas_pos
+                status_message = ""
             else: 
+                drawing = False
+                last_pos = None
+
                 for name, rect in color_buttons.items():
                     if rect.collidepoint(event.pos):
                         current_color = Colors[name]
+
                 if eraser_button.collidepoint(event.pos):
                     current_color = Colors["white"]
+
                 if minus_button.collidepoint(event.pos):
                     brush_size = max(2, brush_size -2)
                 if plus_button.collidepoint(event.pos):
                     brush_size = min(40, brush_size + 2)
+
                 if clear_button.collidepoint(event.pos): 
                     canvas.fill((255, 255, 255))
+                    status_message = "Cleared!"
+
                 if save_button.collidepoint(event.pos):
                     pygame.image.save(canvas, "my_drawing.png")
                     status_message = "Saved PNG!"
@@ -88,6 +97,8 @@ while True:
                     pygame.draw.line(canvas, current_color, last_pos, canvas_pos,
                 brush_size) 
                 last_pos = canvas_pos
+            else: 
+                last_pos = None
 
     screen.fill((240, 240, 245))
 

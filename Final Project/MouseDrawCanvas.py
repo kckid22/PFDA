@@ -46,6 +46,7 @@ minus_button = pygame.Rect(410, 45, 30, 35)
 plus_button = pygame.Rect(448, 45, 30, 35)
 clear_button = pygame.Rect(496, 45, 65, 30)
 save_button = pygame.Rect(570, 45, 60, 30)
+status_message = ""
 
 clock = pygame.time.Clock()
 
@@ -72,6 +73,9 @@ while True:
                     brush_size = min(40, brush_size + 2)
                 if clear_button.collidepoint(event.pos): 
                     canvas.fill((255, 255, 255))
+                if save_button.collidepoint(event.pos):
+                    pygame.image.save(canvas, "my_drawing.png")
+                    status_message = "Saved PNG!"
 
         elif event.type == pygame.MOUSEBUTTONUP:
             drawing = False
@@ -109,8 +113,16 @@ while True:
     screen.blit(font.render("Clear", True, (255, 255, 255)), (clear_button.x 
     + 14, clear_button.y + 8))
 
+    pygame.draw.rect(screen, (50, 150, 100), save_button)
+    screen.blit(font.render("Save", True, (255, 255, 255)), (save_button.x 
+    + 14, save_button.y + 8))
+
     size_text = font.render(f"Size: {brush_size}", True, (20, 20, 30))
-    screen.blit(size_text, (496, 54))
+    screen.blit(size_text, (646, 54))
+
+    if status_message:
+        msg_surface = font.render(status_message, True, (40,40, 60))
+        screen.blit(msg_surface, (715, 54))
 
     screen.blit(canvas, (0, Toolbar_Height))
 

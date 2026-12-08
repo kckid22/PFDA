@@ -79,10 +79,14 @@ def main ():
     canvas = pygame.Surface((Width, Height - Toolbar_Height))
     canvas.fill((255, 255, 255))
 
-    drawing = False
-    last_pos = None
-    current_color = Colors["black"]
-    brush_size = 5
+    state = {
+        "drawing": False,
+        "last_pos": None,
+        "current_color": Colors["black"],
+        "brush_size": 5,
+        "status_message": "",
+    }
+
 
     font = pygame.font.SysFont(None, 22)
 
@@ -147,9 +151,11 @@ def main ():
 
 
 
-
-
+        screen.fill((240, 240, 245))
+        draw_toolbar(screen, font, color_buttons, action_buttons, state)
         screen.blit(canvas, (0, Toolbar_Height))
+
+
         pygame.display.flip()
         clock.tick(60) 
 

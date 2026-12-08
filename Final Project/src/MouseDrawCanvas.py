@@ -1,9 +1,6 @@
 import sys
 import pygame
 
-pygame.init()
-pygame.font.init()
-
 Width, Height = 900, 700
 Toolbar_Height = 120
 
@@ -38,6 +35,35 @@ def create_toolbar_buttons():
         "save": pygame.Rect(570, 45, 60, 30),
     }
     return color_buttons, action_buttons
+
+def handle_toolbar_click(pos, color_buttons, action_buttons, canvas, state):
+    for name, rect in color_buttons.items():
+        if rect.collidepoint(pos):
+            state["current_color"] = Colors[name]
+
+    if action_buttons["eraser"].collidepoint(pos):
+        state["current_color"] = Colors["white"]
+    elif action_buttons["minus"].collidepoint(pos):
+        state["brush_size"] = max(2, state["brush_size"] -2)
+    elif action_buttons["plus"].collidepoint(pos):
+        state["brush_size"] = min(40, state["brush_size"] + 2)
+    elif action_buttons["clear"].collidepoint(pos): 
+        canvas.fill((255, 255, 255))
+        state["status_message"] = "Cleared!"
+    elif action_buttons["save"].collidepoint(pos):
+        pygame.image.save(canvas, "my_drawing.png")
+        state["status_message"] = "Saved PNG!"
+
+def draw_stroke(canvas, canvas_pos, state):
+    if state["last_pos"]:
+        pygame.draw.line(
+            canvas,
+            state["current_color"],
+            state["last_pos"],
+            canvas_pos,
+            state["brush_size"],
+        )
+    state["last_pos"] = canvas_pos
 
 def draw_toolbar(screen, font, color_buttons, action_buttons, state):
     for name, rect in color_buttons.items():
@@ -79,6 +105,10 @@ def main ():
     canvas = pygame.Surface((Width, Height - Toolbar_Height))
     canvas.fill((255, 255, 255))
 
+    font = pygame.font.SysFont(None, 22)
+    color_buttons, action_buttons = create_toolbar_buttons()
+    clock = pygame.time.Clock()
+
     state = {
         "drawing": False,
         "last_pos": None,
@@ -86,14 +116,6 @@ def main ():
         "brush_size": 5,
         "status_message": "",
     }
-
-
-    font = pygame.font.SysFont(None, 22)
-
-
-
-
-    clock = pygame.time.Clock()
 
     while True:
         for event in pygame.event.get():
@@ -103,53 +125,26 @@ def main ():
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.pos[1] >= Toolbar_Height:
-                    drawing = True
+                    state["drawing"] = True
                     canvas_pos = (event.pos[0], event.pos[1] - Toolbar_Height)
-                    last_pos = canvas_pos
-                    status_message = ""
+                    state["last_pos"] = canvas_pos
+                    state["status_message"] = ""
                 else: 
-                    drawing = False
-                    last_pos = None
-                    for name, rect in color_buttons.items():
-                        if rect.collidepoint(event.pos):
-                            current_color = Colors[name]
+                    state["drawing"] = False
+                    state["last_pos"] = None
+                    handle_toolbar_click(event.pos, color_buttons, action_buttons, canvas, state)
 
-                    if eraser_button.collidepoint(event.pos):
-                        current_color = Colors["white"]
-                    elif minus_button.collidepoint(event.pos):
-                        brush_size = max(2, brush_size -2)
-                    elif plus_button.collidepoint(event.pos):
-                        brush_size = min(40, brush_size + 2)
-                    elif clear_button.collidepoint(event.pos): 
-                        canvas.fill((255, 255, 255))
-                        status_message = "Cleared!"
-                    elif save_button.collidepoint(event.pos):
-                        pygame.image.save(canvas, "my_drawing.png")
-                        status_message = "Saved PNG!"
-
+                
             elif event.type == pygame.MOUSEBUTTONUP:
-                drawing = False
-                last_pos = None
+                state["drawing"] = False
+                state["last_pos"] = None
 
-            elif event.type == pygame.MOUSEMOTION and drawing:
+            elif event.type == pygame.MOUSEMOTION and state["drawing"]:
                 if event.pos[1] >= Toolbar_Height:
                     canvas_pos = (event.pos[0], event.pos[1] - Toolbar_Height)
-                    if last_pos:
-                        pygame.draw.line(canvas, current_color, last_pos, canvas_pos,
-                    brush_size) 
-                    last_pos = canvas_pos
+                    draw_stroke(canvas, canvas_pos, state)
                 else: 
-                    last_pos = None
-
-        screen.fill((240, 240, 245))
-
-        for name, rect in color_buttons.items():
-            pygame.draw.rect(screen, Colors[name], rect)
-            border_color = (255, 255, 255) if current_color == Colors[name] else (120, 120, 140)
-            border_width = 3 if current_color == Colors[name] else 1
-            pygame.draw.rect(screen, border_color, rect, border_width)
-
-
+                    state["last_pos"] = None
 
         screen.fill((240, 240, 245))
         draw_toolbar(screen, font, color_buttons, action_buttons, state)

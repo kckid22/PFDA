@@ -1,5 +1,3 @@
-Markdown
-
 # Mouse Draw Window
 
 This is a Pygame drawing application with a split top toolbar and an isolated drawing canvas.

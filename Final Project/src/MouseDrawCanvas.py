@@ -19,6 +19,56 @@ Colors = {
     "white": (255, 255, 255), 
 }
 
+def create_toolbar_buttons():
+    color_buttons = {
+        "red": pygame.Rect(20, 45, 30, 30),
+        "orange": pygame.Rect(58, 45, 30, 30),
+        "yellow": pygame.Rect(96, 45, 30, 30),
+        "green": pygame.Rect(134, 45, 30, 30),
+        "blue": pygame.Rect(172, 45, 30, 30),
+        "purple": pygame.Rect(210, 45, 30, 30),
+        "black": pygame.Rect(248, 45, 30, 30),
+        "white": pygame.Rect(286, 45, 30, 30),
+    }
+    action_buttons = {
+        "eraser": pygame.Rect(334, 45, 64, 35),
+        "minus": pygame.Rect(410, 45, 30, 35),
+        "plus": pygame.Rect(448, 45, 30, 35),
+        "clear": pygame.Rect(496, 45, 65, 30),
+        "save": pygame.Rect(570, 45, 60, 30),
+    }
+    return color_buttons, action_buttons
+
+def draw_toolbar(screen, font, color_buttons, action_buttons, state):
+    for name, rect in color_buttons.items():
+        pygame.draw.rect(screen, Colors[name], rect)
+        is_selected = state["current_color"] == Colors[name]
+        border_color = (255, 255, 255) if is_selected else (120, 120, 140)
+        border_width = 3 if is_selected else 1
+        pygame.draw.rect(screen, border_color, rect, border_width)
+
+    button_specs = [
+        ("eraser", 'Eraser', (70, 70, 90), 8),
+        ("minus", "-", (70, 70, 90,), 11),
+        ("plus", "+", (70, 70, 90), 9),
+        ("clear", "Clear", (180, 50, 50), 14),
+        ("save", "Save", (50, 150, 100), 14),
+    ]
+    for key, label, bg_color, x_offset in button_specs:
+        rect = action_buttons[key]
+        pygame.draw.rect(screen, bg_color, rect)
+        screen.blit(font.render(label, True, (255, 255, 255)), (rect.x
+        + x_offset, rect.y + 8))
+
+    size_text = font.render(f"Size: {state['brush_size']}", 
+    True, (20, 20, 30))
+    screen.blit(size_text, (646, 54))
+
+    if state["status_message"]:
+        msg_surface = font.render(state["status_message"], True, (40, 40, 60))
+        screen.blit(msg_surface, (715,54))
+
+
 def main ():
     pygame.init()
     pygame.font.init()
@@ -36,23 +86,8 @@ def main ():
 
     font = pygame.font.SysFont(None, 22)
 
-    color_buttons = {
-        "red": pygame.Rect(20, 45, 30, 30),
-        "orange": pygame.Rect(58, 45, 30, 30),
-        "yellow": pygame.Rect(96, 45, 30, 30),
-        "green": pygame.Rect(134, 45, 30, 30),
-        "blue": pygame.Rect(172, 45, 30, 30),
-        "purple": pygame.Rect(210, 45, 30, 30),
-        "black": pygame.Rect(248, 45, 30, 30),
-        "white": pygame.Rect(286, 45, 30, 30),
-    }
 
-    eraser_button = pygame.Rect(334, 45, 64, 35)
-    minus_button = pygame.Rect(410, 45, 30, 35)
-    plus_button = pygame.Rect(448, 45, 30, 35)
-    clear_button = pygame.Rect(496, 45, 65, 30)
-    save_button = pygame.Rect(570, 45, 60, 30)
-    status_message = ""
+
 
     clock = pygame.time.Clock()
 
@@ -110,35 +145,11 @@ def main ():
             border_width = 3 if current_color == Colors[name] else 1
             pygame.draw.rect(screen, border_color, rect, border_width)
 
-        pygame.draw.rect(screen, (70, 70, 90), eraser_button)
-        screen.blit(font.render("Eraser", True, (255, 255, 255)), (eraser_button.x
-        + 8, eraser_button.y + 8))
-    
-        pygame.draw.rect(screen, (70, 70, 90), minus_button)
-        screen.blit(font.render("-", True, (255, 255, 255)), (minus_button.x
-        + 11, minus_button.y +8))
 
-        pygame.draw.rect(screen, (70, 70, 90), plus_button)
-        screen.blit(font.render("+", True, (255, 255, 255)), (plus_button.x
-        + 9, plus_button.y +8))
 
-        pygame.draw.rect(screen, (180, 50, 50), clear_button)
-        screen.blit(font.render("Clear", True, (255, 255, 255)), (clear_button.x 
-        + 14, clear_button.y + 8))
 
-        pygame.draw.rect(screen, (50, 150, 100), save_button)
-        screen.blit(font.render("Save", True, (255, 255, 255)), (save_button.x 
-        + 14, save_button.y + 8))
-
-        size_text = font.render(f"Size: {brush_size}", True, (20, 20, 30))
-        screen.blit(size_text, (646, 54))
-
-        if status_message:
-            msg_surface = font.render(status_message, True, (40,40, 60))
-            screen.blit(msg_surface, (715, 54))
 
         screen.blit(canvas, (0, Toolbar_Height))
-
         pygame.display.flip()
         clock.tick(60) 
 
